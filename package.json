@@ -1,0 +1,12 @@
+{
+  "name": "oblako-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Минимальный сайт для бесплатной облачной ВМ",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

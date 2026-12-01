@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Мой облачный сайт</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="wrap">
+      <h1>🌥 Мой облачный сайт</h1>
+      <p id="status" class="status">Проверяю соединение…</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <h2>Мини-демонстрация</h2>
+      <p>Сайт запущен на виртуальной машине в облаке. Нажмите кнопку — счётчик сохранится в вашем браузере. Напишите сообщение — оно сохранится на сервере и будет видно всем, кто зайдёт по этой ссылке.</p>
+      <div class="row">
+        <button id="clickBtn" class="btn secondary" type="button">Нажми меня</button>
+        <span>Локальный счётчик: <b id="clicks">0</b></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Гостевая книга</h2>
+      <form id="msgForm" class="form">
+        <input id="nameInput" type="text" placeholder="Ваше имя" maxlength="40" autocomplete="off">
+        <textarea id="textInput" placeholder="Ваше сообщение" maxlength="500" rows="3" required></textarea>
+        <button class="btn" type="submit">Отправить</button>
+      </form>
+      <p id="formResult" class="result"></p>
+      <div id="messages" class="messages"><p class="muted">Загрузка…</p></div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <p>Сервер: <span id="host">—</span> · Порт: <span id="port">—</span></p>
+    <p class="muted">Обновлено: <span id="updated">—</span></p>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

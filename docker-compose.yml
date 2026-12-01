@@ -1,0 +1,9 @@
+services:
+  site:
+    build: .
+    container_name: oblako-site
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
