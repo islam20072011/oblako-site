@@ -36,6 +36,19 @@
     </section>
   </main>
 
+  <section class="gallery-section">
+    <div class="gallery-wrap">
+      <h2>Галерея</h2>
+      <p id="galleryNote" class="muted"></p>
+      <div id="gallery" class="gallery"><p class="muted">Загрузка фото…</p></div>
+    </div>
+  </section>
+
+  <div id="lightbox" class="lightbox" hidden>
+    <button id="lbClose" class="lb-close" type="button" aria-label="Закрыть">×</button>
+    <img id="lbImg" alt="">
+  </div>
+
   <footer class="wrap footer">
     <p>Сервер: <span id="host">—</span> · Порт: <span id="port">—</span></p>
     <p class="muted">Обновлено: <span id="updated">—</span></p>

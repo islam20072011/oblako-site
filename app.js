@@ -74,3 +74,38 @@ $('clickBtn').addEventListener('click', () => {
 checkHealth();
 loadMessages();
 setInterval(checkHealth, 30000);
+
+// ---- Галерея ----
+async function loadGallery() {
+  const box = $('gallery');
+  try {
+    const r = await fetch('/api/photos');
+    const data = await r.json();
+    const photos = Array.isArray(data.photos) ? data.photos : [];
+    $('galleryNote').textContent = data.source === 'demo'
+      ? 'Показаны демо-фото. Настройте Supabase (см. инструкцию), и здесь появятся ваши.'
+      : '';
+    if (photos.length === 0) {
+      box.innerHTML = '<p class="muted">Пока нет фотографий. Загрузите их в Supabase.</p>';
+      return;
+    }
+    box.innerHTML = photos.map(p =>
+      `<button class="photo" type="button" data-src="${esc(p.url)}">
+         <img src="${esc(p.url)}" alt="${esc(p.name)}" loading="lazy">
+       </button>`).join('');
+  } catch (e) {
+    box.innerHTML = '<p class="muted">Не удалось загрузить фото.</p>';
+  }
+}
+
+const lb = $('lightbox');
+$('gallery').addEventListener('click', (e) => {
+  const b = e.target.closest('.photo');
+  if (!b) return;
+  $('lbImg').src = b.dataset.src;
+  lb.hidden = false;
+});
+lb.addEventListener('click', () => { lb.hidden = true; $('lbImg').src = ''; });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') lb.click(); });
+
+loadGallery();

@@ -39,6 +39,43 @@ function writeMessages(messages) {
   }
 }
 
+
+// ---- Фото из Supabase Storage ----
+const SUPABASE_URL = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
+const SUPABASE_KEY = process.env.SUPABASE_ANON_KEY || '';
+const SUPABASE_BUCKET = process.env.SUPABASE_BUCKET || 'photos';
+const IMG_RE = /\.(jpe?g|png|webp|gif|avif)$/i;
+let photoCache = { time: 0, data: null };
+
+function demoPhotos() {
+  const seeds = ['sky', 'cloud', 'sea', 'forest', 'city', 'mountain', 'sunset', 'river', 'field', 'night'];
+  return seeds.map(s => ({ name: s, url: `https://picsum.photos/seed/${s}/900/700` }));
+}
+
+async function getPhotos() {
+  if (!SUPABASE_URL || !SUPABASE_KEY) return { source: 'demo', photos: demoPhotos() };
+  if (photoCache.data && Date.now() - photoCache.time < 60000) return photoCache.data;
+  const r = await fetch(`${SUPABASE_URL}/storage/v1/object/list/${encodeURIComponent(SUPABASE_BUCKET)}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${SUPABASE_KEY}`
+    },
+    body: JSON.stringify({ prefix: '', limit: 100, sortBy: { column: 'created_at', order: 'desc' } })
+  });
+  if (!r.ok) throw new Error('Supabase: ' + r.status);
+  const files = await r.json();
+  const photos = files
+    .filter(f => f.name && IMG_RE.test(f.name))
+    .map(f => ({
+      name: f.name,
+      url: `${SUPABASE_URL}/storage/v1/object/public/${encodeURIComponent(SUPABASE_BUCKET)}/${encodeURIComponent(f.name)}`
+    }));
+  photoCache = { time: Date.now(), data: { source: 'supabase', photos } };
+  return photoCache.data;
+}
+
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -57,6 +94,20 @@ const server = http.createServer((req, res) => {
   if (pathname === '/api/health') {
     res.writeHead(200, { 'Content-Type': MIME['.json'] });
     return res.end(JSON.stringify({ status: 'ok', time: new Date().toISOString() }));
+  }
+
+  if (pathname === '/api/photos' && req.method === 'GET') {
+    getPhotos()
+      .then(d => {
+        res.writeHead(200, { 'Content-Type': MIME['.json'] });
+        res.end(JSON.stringify(d));
+      })
+      .catch(err => {
+        console.error(err.message);
+        res.writeHead(502, { 'Content-Type': MIME['.json'] });
+        res.end(JSON.stringify({ error: 'Не удалось получить фото' }));
+      });
+    return;
   }
 
   if (pathname === '/api/messages' && req.method === 'GET') {
